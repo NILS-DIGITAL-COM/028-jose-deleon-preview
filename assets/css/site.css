@@ -2893,3 +2893,5 @@ main > .section + .section { border-top: 1px solid rgba(28,36,51,.07); }
 .olh-a { flex: none; }
 @media (max-width: 599px) { .olh-in { flex-wrap: wrap; } .olh-fig { width: 88px; } .olh-a { width: 100%; } }
 .evd-terms { margin: 0; padding-left: 1.1em; } .evd-terms li { margin: 4px 0; }
+/* One estate on home (2026-11-30): the card spans the row, photo beside the text on desktop. */
+@media (min-width: 760px) { .hm-ests > .hm-est:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; } }
