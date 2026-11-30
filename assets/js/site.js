@@ -1051,7 +1051,26 @@
   var BOOK_BTN = '.bk-open, .ch-btn, .bm-direct, .bm-row, [data-book-link]';   // Book direct opened, Book on Airbnb / Vrbo, /book menu rows
   var OUR_PHONES = [];   // none: no phone number on the site since 2026-11-01 (Emilio). A number here counts its tel: taps as Call click.
   function liveSite() { return /(^|\.)grandhaciendapalmbeach\.com$/.test(location.hostname); }
-  function markLead() { try { sessionStorage.setItem('ghp_lead', String(Date.now())); } catch (e) { /* blocked */ } }
+  function markLead() {
+    try { sessionStorage.setItem('ghp_lead', String(Date.now())); sessionStorage.setItem('ghp_lead_um', String(Date.now())); } catch (e) { /* blocked */ }
+  }
+  /* Umami "lead-submit" (2026-11-28): the portal's "From your site" line counts it (umami-sync CONVERSION_EVENTS).
+     Fired on the thank-you page, not at submit, because the submit navigates straight away and would cancel the
+     beacon. Its own mark, separate from the Ads one, so wireAds clearing ghp_lead never hides it. Same rule as Ads:
+     only a lead lead-notify confirmed, once, within 30 minutes. Umami's data-domains keeps previews out. */
+  function wireLeadEvent() {
+    if (!ADS_LEAD[location.pathname]) return;
+    var at = 0;
+    try { at = +sessionStorage.getItem('ghp_lead_um') || 0; } catch (e) { /* blocked */ }
+    if (!at || Date.now() - at > 30 * 60 * 1000) return;
+    var tries = 0;
+    (function send() {
+      if (window.umami && typeof window.umami.track === 'function') {
+        try { sessionStorage.removeItem('ghp_lead_um'); } catch (e) { /* blocked */ }
+        try { window.umami.track('lead-submit', { form: location.pathname.split('/')[2] || 'lead' }); } catch (e) { /* never break the page */ }
+      } else if (++tries < 40) setTimeout(send, 250);   // the tracker is deferred; give it 10s
+    })();
+  }
   function wireAds() {
     if (!liveSite() || typeof window.gtag !== 'function') return;
     var label = ADS_LEAD[location.pathname], at = 0;
@@ -1116,7 +1135,7 @@
 
   function init() {
     try { fillHidden(attribution()); } catch (e) { /* never block the page */ }
-    [wireSmooth, wireDialogMotion, wireFolds, wirePackagePick, wireTopics, wireFormCenter, wireSteps, wireForms, wireRowImages, wireDates, wireViews, wireAmenities, wireSheets, wireMore, wirePhotos, wireRails, wireHeroSlides, wireMenu, wireSticky, wireDialogLock, wireFocusClear, wireAds].forEach(function (fn) {
+    [wireSmooth, wireDialogMotion, wireFolds, wirePackagePick, wireTopics, wireFormCenter, wireSteps, wireForms, wireRowImages, wireDates, wireViews, wireAmenities, wireSheets, wireMore, wirePhotos, wireRails, wireHeroSlides, wireMenu, wireSticky, wireDialogLock, wireFocusClear, wireLeadEvent, wireAds].forEach(function (fn) {
       try { fn(); } catch (e) { if (window.console) console.warn(e); }
     });
   }

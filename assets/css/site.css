@@ -2880,3 +2880,16 @@ main > .section + .section { border-top: 1px solid rgba(28,36,51,.07); }
 .dates-facts { list-style: none; margin: 28px 0 0; padding: 28px 0 0; border-top: 1px solid var(--line, rgba(0,0,0,.12)); display: grid; gap: 16px; }
 .dates-facts li { display: flex; align-items: center; gap: 12px; font-size: 1.125rem; color: var(--ink); }
 .dates-facts .ic { width: 22px; height: 22px; flex: none; color: var(--accent-ink, var(--ink)); }
+
+/* "Other lodging we also host" (José, 2026-11-30): Bleu as one small strip above the footer, never an estate. */
+.olh { background: var(--paper, #F6F4EE); border-top: 1px solid var(--line); }
+.olh-in { display: flex; align-items: center; gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+.olh-fig { flex: none; width: 112px; margin: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; }
+.olh-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.olh-txt { flex: 1; min-width: 0; }
+.olh-k { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.olh-n { margin: 2px 0 0; font: 300 1.25rem/1.2 var(--font-display); color: var(--ink); }
+.olh-l { margin: 2px 0 0; font-size: 0.9375rem; color: var(--ink-2); }
+.olh-a { flex: none; }
+@media (max-width: 599px) { .olh-in { flex-wrap: wrap; } .olh-fig { width: 88px; } .olh-a { width: 100%; } }
+.evd-terms { margin: 0; padding-left: 1.1em; } .evd-terms li { margin: 4px 0; }
