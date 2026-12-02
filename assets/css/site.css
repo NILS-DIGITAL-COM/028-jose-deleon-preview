@@ -2895,3 +2895,6 @@ main > .section + .section { border-top: 1px solid rgba(28,36,51,.07); }
 .evd-terms { margin: 0; padding-left: 1.1em; } .evd-terms li { margin: 4px 0; }
 /* One estate on home (2026-11-30): the card spans the row, photo beside the text on desktop. */
 @media (min-width: 760px) { .hm-ests > .hm-est:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; } }
+
+/* /028-jose-deleon-preview/events/: the quote-validity line under the price cards (Jose, 2026-12-02) */
+.evk-quote { max-width: 46rem; margin: 1.5rem auto 0; text-align: center; font-size: 0.9375rem; color: var(--muted); }
