@@ -2898,3 +2898,64 @@ main > .section + .section { border-top: 1px solid rgba(28,36,51,.07); }
 
 /* /028-jose-deleon-preview/events/: the quote-validity line under the price cards (Jose, 2026-12-02) */
 .evk-quote { max-width: 46rem; margin: 1.5rem auto 0; text-align: center; font-size: 0.9375rem; color: var(--muted); }
+/* /028-jose-deleon-preview/events/: Hall, Outdoor Day and Ceremony in one row of three (visitor gatherings removed, Jose 2026-12-02) */
+.pks--3e { align-items: stretch; }
+
+/* Ads pages (/028-jose-deleon-preview/lp/*, adlp.py, 2026-12-07): the one review, centred and narrow */
+.adr { max-width: 760px; margin: 0 auto; }
+.adr-n { margin: 16px 0 0; color: var(--muted); font-size: 0.9375rem; }
+
+/* Our own date calendar and option lists (pickers.js, 2026-12-07; Emilio's rule: no browser default pop-ups).
+   The real field stays in the form, hidden from view; .pk-btn stands in its place with the same box. */
+.pk-field { position: relative; }
+.pk-ready .pk-native { position: absolute; left: 0; bottom: 0; width: 1px !important; min-height: 0 !important; height: 1px; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
+.pk-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid var(--line-strong);
+  border-radius: var(--r-input); background: #fff; color: var(--ink); font: 400 16px/1.3 var(--font-text); text-align: left; cursor: pointer; }
+.pk-btn.pk-empty .pk-v { color: var(--muted); }
+.pk-btn:focus-visible, .pk-btn[aria-expanded="true"] { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.pk-btn[aria-invalid="true"] { border-color: #B3261E; }
+.pk-ic { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .2s ease; }
+.pk-btn--select[aria-expanded="true"] .pk-ic { transform: rotate(180deg); }
+.pk-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pk-pop { background: var(--card); color: var(--ink); font-family: var(--font-text); opacity: 0; transition: opacity .2s ease, transform .24s ease; }
+.pk-card { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 100%; max-width: 340px; padding: 12px; border: 1px solid var(--line);
+  border-radius: var(--r-card); box-shadow: 0 18px 40px rgba(27, 42, 64, .16); transform: translateY(-4px); }
+.pk-card.pk-cal { width: 320px; }
+.pk-card.pk-on { opacity: 1; transform: none; }
+.pk-sheet { position: fixed; z-index: 1001; left: 0; right: 0; bottom: 0; max-height: 82svh; overflow: auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; background: var(--paper); transform: translateY(24px); overscroll-behavior: contain; }
+.pk-sheet.pk-on { opacity: 1; transform: none; }
+.pk-scrim { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 16, 14, .45); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.pk-scrim.pk-on { opacity: 1; pointer-events: auto; }
+html.pk-lock { overflow: hidden; }
+.pk-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; background: var(--paper); }
+.pk-title { margin: 0; font: 500 1rem/1.3 var(--font-text); }
+.pk-x { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.pk-x svg { width: 22px; height: 22px; }
+
+.pk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pk-mon { margin: 0; font: 400 1.125rem/1.2 var(--font-display); }
+.pk-nav { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink); cursor: pointer; }
+.pk-nav svg { width: 20px; height: 20px; }
+.pk-next svg { transform: rotate(180deg); }
+.pk-nav:disabled { opacity: .3; cursor: default; }
+.pk-nav:not(:disabled):hover { background: var(--sand); }
+.pk-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pk-grid th { padding: 4px 0 6px; font: 500 0.75rem/1 var(--font-text); color: var(--muted); text-align: center; }
+.pk-grid td { padding: 2px; text-align: center; }
+.pk-day { width: 100%; aspect-ratio: 1; max-height: 48px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink); font: 400 16px/1 var(--font-text); cursor: pointer; }
+.pk-day:not(:disabled):hover { background: var(--sand); }
+.pk-day.is-today { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pk-day.is-on { background: var(--btn-solid); color: var(--btn-fg); }
+.pk-day:disabled { color: var(--line-strong); cursor: default; text-decoration: line-through; text-decoration-color: transparent; }
+.pk-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.pk-opts { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; outline: none; }
+.pk-sheet .pk-opts { max-height: none; }
+.pk-opt { padding: 13px 14px; border-radius: 12px; font: 400 16px/1.3 var(--font-text); cursor: pointer; }
+.pk-opt.is-hi { background: var(--sand); }
+.pk-opt[aria-selected="true"] { font-weight: 600; color: var(--accent-ink); }
+.pk-list:focus-within .pk-opt.is-hi { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .pk-pop, .pk-scrim, .pk-ic { transition: none; } }
+.adr .adr-n { text-align: left; }
