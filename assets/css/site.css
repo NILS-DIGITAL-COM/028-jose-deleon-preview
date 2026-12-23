@@ -2618,6 +2618,7 @@ main:has(.hero--pricing, .rvh--theme) .section--tour #tour { scroll-margin-top: 
 .cmp--4 tbody th { width: 20%; }
 .evg-h { font: 300 1.5rem/1.2 var(--font-display); margin: 44px 0 14px; }
 .sec-header + .evg-h { margin-top: 0; }
+.section--evg .mosaic + .mosaic { margin-top: 8px; }
 @media (min-width: 760px) { .rules--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 759px) { .pks--2 { grid-template-columns: minmax(0, 1fr); max-width: 560px; } .evk-price { font-size: 2rem; } .evg-h { margin-top: 32px; } }
 /* the photo-window button sits on a pale bedroom photo here: a solid pill, readable on any photo */
@@ -2959,3 +2960,42 @@ html.pk-lock { overflow: hidden; }
 .pk-list:focus-within .pk-opt.is-hi { box-shadow: inset 0 0 0 2px var(--accent); }
 @media (prefers-reduced-motion: reduce) { .pk-pop, .pk-scrim, .pk-ic { transition: none; } }
 .adr .adr-n { text-align: left; }
+
+/* Ads pages polish (2026-12-07, design QA). Scoped to body.adlp, the /028-jose-deleon-preview/lp/ ads pages only. */
+.adlp h1, .adlp h2, .adlp h3, .adlp .eva-h { text-wrap: balance; }
+.adlp p { text-wrap: pretty; }
+@media (min-width: 1100px) { .adlp .eva-facts--n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The language pill sat on the price, the photos and the footer. Here it lives at the top right of the page instead
+   (the funnel header has no button), and scrolls away with it. */
+.adlp .lang-flag { position: absolute; top: 14px; bottom: auto; left: auto; right: var(--gutter, 20px); }
+/* The date card's rounded corner showed a sliver of the checkbox row behind it. */
+@media (min-width: 760px) { .adlp .pk-card.pk-cal { left: -6px; } }
+body.adlp.sticky-on .lang-flag { transform: none; }
+@media (max-width: 759px) { .adlp .lang-flag { top: 12px; right: 12px; padding: 0 10px; } .adlp .lang-flag span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* /028-jose-deleon-preview/events/: Jose's line under the Signature price (2026-12-18) */
+.evk-line { margin-top: 6px; color: var(--ink); font-family: var(--font-display); font-style: italic; font-size: 1.0625rem; line-height: 1.4; text-wrap: balance; }
+
+/* /028-jose-deleon-preview/events/ José's 2026-12-23 list: Hall feature after the slideshow, the three parts of the stay, five package cards */
+.evh { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.evh-fig { margin: 0; }
+.evh-fig img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 68% 50%; display: block; }
+.evh-copy h2 { margin: 0 0 16px; }
+.evh-copy p { margin: 0 0 24px; font-size: 1.0625rem; line-height: 1.65; color: var(--ink-2); max-width: 46ch; }
+.evs { list-style: none; margin: 0 0 clamp(36px, 5vw, 64px); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.evs figure { margin: 0 0 14px; }
+.evs img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.evs h3 { margin: 0 0 6px; font: 300 1.5rem/1.2 var(--font-display); color: var(--ink); }
+.evs p { margin: 0; line-height: 1.6; color: var(--ink-2); }
+.evk-basis { margin: 0 0 20px; color: var(--ink-2); }
+.pk-body > .evk-plus, .evk-plus { margin: -6px 0 0; font-weight: 600; color: var(--ink); }
+.split-copy > .evk-plus { margin: 0; }
+.evk-2p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.evk-b { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); }
+.evk-line { margin: 0; font: italic 300 1.0625rem/1.5 var(--font-display); }
+.pk-body > p:not([class]) { margin: 0; color: var(--ink-2); }
+.pks + .pks { margin-top: clamp(16px, 2vw, 28px); }
+.form-pick { display: none; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--sand); font-size: 1rem; color: var(--ink); }
+.form-pick.is-on { display: block; }
+.form-pick span { display: block; font-size: 0.8125rem; color: var(--muted); }
+@media (max-width: 859px) { .evh { grid-template-columns: minmax(0, 1fr); } .evh-copy .btn { width: 100%; justify-content: center; } }
+@media (max-width: 759px) { .evs { grid-template-columns: minmax(0, 1fr); gap: 28px; } }

@@ -9,6 +9,18 @@
    Every storage call is wrapped in try/catch: the page must work with storage blocked. */
 (function () {
   'use strict';
+  if (location.hostname.replace(/^www\./, '') === 'grandhaciendapalmbeach.com') {
+    var insights = document.createElement('script');
+    insights.async = true;
+    insights.src = 'https://portal.nilsdigital.com/landing-insights.js?v=1217b';
+    document.head.appendChild(insights);
+  }
+  if (location.hostname === 'grandhaciendapalmbeach.com' && /[?&]gad_campaignid=\d+/.test(location.search)) {
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://portal.nilsdigital.com/ads-behavior.js?v=1217a';
+    document.head.appendChild(script);
+  }
   var root = document.documentElement;
   var KEY = 'jd_attr';
   var TTL = 90 * 24 * 60 * 60 * 1000;
@@ -453,6 +465,8 @@
       lead[f.name] = f.value;
       if (f.getAttribute('data-crm')) crm[f.getAttribute('data-crm')] = f.value;
     });
+    var pk = form.querySelector('select[name="package_interest"]');   // picked from a package card before step one
+    if (pk && pk.value) lead.package_interest = optionText(pk);
     var iq = form.getAttribute('data-crm-inquiry'), t = form.getAttribute('data-inquiry');
     if (iq && t) crm[iq] = 'Started: ' + t;
     lead.source = form.getAttribute('data-source') || '';
@@ -474,6 +488,16 @@
         var s = document.querySelector('#pricing select[name="package_interest"]');
         if (s) { s.value = a.getAttribute('data-package'); s.dispatchEvent(new Event('change', { bubbles: true })); }
       });
+    });
+    // The select sits on the form's second step, so the first step says which package is picked (2026-12-23).
+    var sel = document.querySelector('#pricing select[name="package_interest"]'), one = document.querySelector('#pricing .fstep--1');
+    if (!sel || !one || !document.querySelector('a.pk-go[data-package]')) return;
+    var note = document.createElement('p'), lab = document.createElement('span'), b = document.createElement('b');
+    note.className = 'form-pick f-full'; note.setAttribute('role', 'status');
+    lab.textContent = 'Your package'; note.appendChild(lab); note.appendChild(b); one.insertBefore(note, one.firstChild);
+    sel.addEventListener('change', function () {
+      b.textContent = sel.value && sel.value !== 'not-sure' ? sel.options[sel.selectedIndex].textContent : '';
+      note.classList.toggle('is-on', !!b.textContent);
     });
   }
   function wireTopics() {
@@ -731,7 +755,7 @@
     d.scrollTop = 0;
     if (group) {
       // land on that section's group inside the gallery
-      var h = [].slice.call(d.querySelectorAll('.dlg-h')).filter(function (x) { return x.textContent.trim() === group; })[0];
+      var h = [].slice.call(d.querySelectorAll('.dlg-h')).filter(function (x) { return x.getAttribute('data-g') === group;   /* not the text: it is translated in Spanish */ })[0];
       var bar = d.querySelector('.dlg-bar');
       if (h) d.scrollTop = h.offsetTop - (bar ? bar.offsetHeight : 0) - 8;
     }
@@ -1049,7 +1073,7 @@
   var ADS_CALL = '1PYiCLeN_6MdEM_plfZE';             // Call click (website)
   var ADS_BOOK = '-TvzCKf0taodEM_plfZE';             // Booking click (website), secondary
   var BOOK_BTN = '.bk-open, .ch-btn, .bm-direct, .bm-row, [data-book-link]';   // Book direct opened, Book on Airbnb / Vrbo, /book menu rows
-  var OUR_PHONES = [];   // none: no phone number on the site since 2026-11-01 (Emilio). A number here counts its tel: taps as Call click.
+  var OUR_PHONES = ['+15613180733'];   // footer and /028-jose-deleon-preview/contact/ since 2026-12-22 (José): its tel: taps count as Call click
   function liveSite() { return /(^|\.)grandhaciendapalmbeach\.com$/.test(location.hostname); }
   function markLead() {
     try { sessionStorage.setItem('ghp_lead', String(Date.now())); sessionStorage.setItem('ghp_lead_um', String(Date.now())); } catch (e) { /* blocked */ }

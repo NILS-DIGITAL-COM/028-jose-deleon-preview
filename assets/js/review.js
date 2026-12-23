@@ -2,7 +2,8 @@
    /review/: the star page the review request links to (built by build.py build_review()).
 
    THE FLOW (Emilio, as on Superhero Swim 007):
-     5 stars   straight on to Google's write-a-review box. No second ask.
+     5 stars   straight on to Google's write-a-review box. No second ask. Both houses use the same
+               Google business profile (Emilio, 2026-12-22).
      1 to 4    a short private feedback form. Everything optional; Send works with just the rating.
    The feedback screen has NO link to Google. That is Emilio's decision, made knowingly. Do not add one.
 
@@ -29,7 +30,14 @@
 
   var q;
   try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
-  var house = HOUSES[(q.get('h') || '').toLowerCase()] || '';
+  var hkey = (q.get('h') || '').toLowerCase();
+  // h=ev: the table QR at an event at Grand Hacienda (Emilio, 2026-12-09). Same flow; the listing is Grand Hacienda's.
+  var EVENT = hkey === 'ev';
+  var house = EVENT ? 'Grand Hacienda (event QR)' : (HOUSES[hkey] || '');
+  if (EVENT) {
+    var doneP = done.querySelector('.hero-sub');
+    if (doneP) doneP.textContent = 'We read every one of these, and it helps us make the next event better.';
+  }
   var contact = (q.get('c') || '').replace(/[^\w-]/g, '').slice(0, 64);
   var chosen = 0;
 
@@ -84,8 +92,9 @@
     if (n === 5) {
       title.textContent = 'Thank you!';
       show('go');
-      // a moment for the count to leave, then on to Google (replace: Back does not land on "Taking you...")
-      setTimeout(function () { location.replace(GOOGLE); }, 700);
+      // straight on to Google (Emilio 2026-12-09: "make the redirects happen faster"). The Umami event and the star RPC
+      // both go out with fetch keepalive, so they survive the page leaving. replace: Back does not land on "Taking you..."
+      location.replace(GOOGLE);
       return;
     }
     if (form.hidden) {
