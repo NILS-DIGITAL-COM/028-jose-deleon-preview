@@ -1157,20 +1157,24 @@
     });
   }
 
-  /* Package card photos (2026-12-23): the track scrolls by itself on touch; the arrows move one photo and wrap around. */
+  /* Photo sliders (2026-12-23): the track scrolls by itself on touch; the arrows move one photo and wrap around. Only the
+     photos next to the one showing are fetched, so long sets cost nothing until someone looks. */
   function wireCardPhotos() {
     each(document.querySelectorAll('.pgs'), function (fig) {
-      var track = fig.querySelector('.pgs-track'), n = track.children.length, dots = fig.querySelectorAll('.pgs-dots i'), goal = 0, t = 0;
-      function mark(i) { each(dots, function (d, k) { d.classList.toggle('on', k === i); }); }
-      function at() { return Math.round(track.scrollLeft / (track.clientWidth || 1)); }
-      function ready() { each(track.children, function (im) { im.loading = 'eager'; }); }   // the next photo is there before it slides in
-      function go(d) { clearTimeout(t); ready(); goal = (goal + d + n) % n; track.scrollTo({ left: goal * track.clientWidth, behavior: REDUCED ? 'auto' : 'smooth' }); mark(goal); }
+      var track = fig.querySelector('.pgs-track'), n = track.children.length, num = fig.querySelector('.pgs-n'), goal = 0, t = 0;
+      function mark() { num.textContent = (goal + 1) + ' / ' + n; }
+      function near() { for (var d = -1; d <= 2; d++) track.children[(goal + d + n) % n].loading = 'eager'; }
+      function go(d) {
+        clearTimeout(t);
+        var next = (goal + d + n) % n, wrap = Math.abs(next - goal) > 1;
+        goal = next; near(); mark();
+        track.scrollTo({ left: goal * track.clientWidth, behavior: REDUCED || wrap ? 'auto' : 'smooth' });
+      }
       fig.querySelector('.pgs-prev').addEventListener('click', function () { go(-1); });
       fig.querySelector('.pgs-next').addEventListener('click', function () { go(1); });
-      fig.addEventListener('pointerenter', ready); track.addEventListener('touchstart', ready, { passive: true });
-      track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { goal = at(); mark(goal); }, 120); }, { passive: true });
+      fig.addEventListener('pointerenter', near); track.addEventListener('touchstart', near, { passive: true });
+      track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { goal = Math.round(track.scrollLeft / (track.clientWidth || 1)); near(); mark(); }, 120); }, { passive: true });
       window.addEventListener('resize', function () { track.scrollTo({ left: goal * track.clientWidth, behavior: 'auto' }); });
-      mark(0);
     });
   }
 

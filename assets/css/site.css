@@ -3013,7 +3013,8 @@ body.adlp.sticky-on .lang-flag { transform: none; }
 .pgs-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pgs-prev { left: 12px; } .pgs-next { right: 12px; }
 .pgs-prev svg { transform: rotate(180deg); }
-.pgs-dots { position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 7px; padding: 6px 9px; border-radius: 99px; background: rgba(0,0,0,.35); pointer-events: none; }
-.pgs-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.55); }
-.pgs-dots i.on { background: #fff; }
+.pgs-n { position: absolute; z-index: 2; right: 12px; bottom: 12px; padding: 6px 10px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font: 500 0.8125rem/1 var(--font-text); font-variant-numeric: tabular-nums; pointer-events: none; }
+.evh-fig, .evs-fig { border-radius: var(--r-card); }
+.evh-fig img, .evs-fig img { border-radius: 0; }
+.evh-fig img + img { object-position: 50% 50%; }
 @media (min-width: 760px) { .evk-top .pgs-track { position: absolute; inset: 0; } }
