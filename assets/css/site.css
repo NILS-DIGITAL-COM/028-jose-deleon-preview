@@ -2999,3 +2999,8 @@ body.adlp.sticky-on .lang-flag { transform: none; }
 .form-pick span { display: block; font-size: 0.8125rem; color: var(--muted); }
 @media (max-width: 859px) { .evh { grid-template-columns: minmax(0, 1fr); } .evh-copy .btn { width: 100%; justify-content: center; } }
 @media (max-width: 759px) { .evs { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+/* Signature runs the full width above the other four packages, so no card is left with an empty half (2026-12-23). */
+.evk--sig .evk-more { gap: 0 clamp(28px, 3vw, 48px); padding-top: 8px; }
+@media (max-width: 999px) { .evk--sig .evk-more .panels + .panels { margin-top: 0; border-top: 0; } }
+.evk--sig .evk-more .panels, .evk--sig .evk-more .panel:first-child { border-top: 0; }
+@media (max-width: 999px) { .evk--sig .evk-more .panels + .panels .panel:first-child { border-top: 0; } }
