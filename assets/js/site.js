@@ -1157,9 +1157,26 @@
     });
   }
 
+  /* Package card photos (2026-12-23): the track scrolls by itself on touch; the arrows move one photo and wrap around. */
+  function wireCardPhotos() {
+    each(document.querySelectorAll('.pgs'), function (fig) {
+      var track = fig.querySelector('.pgs-track'), n = track.children.length, dots = fig.querySelectorAll('.pgs-dots i'), goal = 0, t = 0;
+      function mark(i) { each(dots, function (d, k) { d.classList.toggle('on', k === i); }); }
+      function at() { return Math.round(track.scrollLeft / (track.clientWidth || 1)); }
+      function ready() { each(track.children, function (im) { im.loading = 'eager'; }); }   // the next photo is there before it slides in
+      function go(d) { clearTimeout(t); ready(); goal = (goal + d + n) % n; track.scrollTo({ left: goal * track.clientWidth, behavior: REDUCED ? 'auto' : 'smooth' }); mark(goal); }
+      fig.querySelector('.pgs-prev').addEventListener('click', function () { go(-1); });
+      fig.querySelector('.pgs-next').addEventListener('click', function () { go(1); });
+      fig.addEventListener('pointerenter', ready); track.addEventListener('touchstart', ready, { passive: true });
+      track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { goal = at(); mark(goal); }, 120); }, { passive: true });
+      window.addEventListener('resize', function () { track.scrollTo({ left: goal * track.clientWidth, behavior: 'auto' }); });
+      mark(0);
+    });
+  }
+
   function init() {
     try { fillHidden(attribution()); } catch (e) { /* never block the page */ }
-    [wireSmooth, wireDialogMotion, wireFolds, wirePackagePick, wireTopics, wireFormCenter, wireSteps, wireForms, wireRowImages, wireDates, wireViews, wireAmenities, wireSheets, wireMore, wirePhotos, wireRails, wireHeroSlides, wireMenu, wireSticky, wireDialogLock, wireFocusClear, wireLeadEvent, wireAds].forEach(function (fn) {
+    [wireSmooth, wireDialogMotion, wireFolds, wirePackagePick, wireTopics, wireFormCenter, wireSteps, wireForms, wireRowImages, wireDates, wireViews, wireAmenities, wireSheets, wireMore, wirePhotos, wireRails, wireCardPhotos, wireHeroSlides, wireMenu, wireSticky, wireDialogLock, wireFocusClear, wireLeadEvent, wireAds].forEach(function (fn) {
       try { fn(); } catch (e) { if (window.console) console.warn(e); }
     });
   }
