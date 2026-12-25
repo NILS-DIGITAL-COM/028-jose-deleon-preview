@@ -3018,3 +3018,54 @@ body.adlp.sticky-on .lang-flag { transform: none; }
 .evh-fig img, .evs-fig img { border-radius: 0; }
 .evh-fig img + img { object-position: 50% 50%; }
 @media (min-width: 760px) { .evk-top .pgs-track { position: absolute; inset: 0; } }
+/* The hand that points at First name after a CTA jump (2026-12-23) */
+.form-tap { position: absolute; z-index: 5; font-size: 34px; line-height: 1; pointer-events: none; opacity: 0; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation: form-tap 2.6s ease-in-out; }
+@keyframes form-tap { 0% { opacity: 0; transform: translateY(14px); } 12% { opacity: 1; transform: translateY(0); } 24%, 48%, 72% { transform: translateY(-8px); } 36%, 60% { transform: translateY(0); } 86% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .form-tap { animation-name: form-tap-still; } }
+@keyframes form-tap-still { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+
+
+/* Stays and events are both visible before a visitor chooses. Keep the images bright: no text over them. */
+.home-split { padding: clamp(26px, 4.1vw, 62px) 0 clamp(26px, 4.4vw, 68px); background: var(--paper); text-align: center; }
+.home-split .eyebrow { color: var(--accent-ink); }
+.home-split h1 { max-width: unset; margin: 8px 0 clamp(18px, 2.4vw, 34px); color: var(--ink); font-size: clamp(2.25rem, 5vw, 4.6rem); line-height: 1.04; }
+.home-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.75vw, 26px); text-align: left; }
+.home-choice { display: block; overflow: hidden; background: var(--sand, var(--paper)); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; }
+.home-choice-copy:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -3px; }
+.home-choice:hover h2, .home-choice-copy:focus-visible h2 { text-decoration: underline; text-underline-offset: .15em; }
+.home-choice img { display: block; width: 100%; height: auto; aspect-ratio: 1.68; object-fit: cover; }
+.home-choice .pgs { margin: 0; }
+.home-choice-copy { display: block; color: inherit; text-decoration: none; padding: clamp(10px, 1.5vw, 24px); }
+.home-choice-copy h2 { margin: 0; font: 400 clamp(1.27rem, 2.9vw, 2.75rem)/1.12 var(--font-display); }
+.home-choice-copy p { margin: 6px 0 0; font-size: clamp(.875rem, 1.15vw, 1rem); line-height: 1.32; color: var(--muted); }
+.mobile-quick { display: none; }
+@media (min-width: 760px) { .sticky-bar.sticky-mobile-only { display: none; } }
+@media (max-width: 759px) {
+  .home-choice img { aspect-ratio: 1.18; }
+  .sticky-with-quick > :not(.mobile-quick) { display: none; }
+  .sticky-with-quick .mobile-quick { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; }
+  .sticky-with-quick .mobile-quick > a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; font-weight: 600; text-align: center; }
+  .mobile-quick > a:not(.btn) { border: 1px solid var(--line); border-radius: 6px; color: var(--ink); text-decoration: none; }
+  html.dlg-locked .sticky-with-quick { visibility: hidden; }
+}
+
+/* Bright hero photos on a computer (Jose, 2026-12-24: "I don't want it to be dark"): the words sit on their own light card, so the
+   photo needs no shade. Phones already had the words under the photo. Ad landing pages keep their shade. */
+.home-choice .pgs-track { cursor: pointer; }
+@media (max-width: 759px) { .home-choice .pgs-nav { display: none; } .home-choice .pgs-n { right: 8px; bottom: 8px; padding: 5px 8px; } }
+@media (min-width: 760px) {
+  body:not(.adlp) .hero.hero--slides .hero-veil { background: none; }
+  body:not(.adlp) .hero.hero--slides .hero-in { position: absolute; left: clamp(76px, 6vw, 110px); bottom: clamp(24px, 5vh, 52px); width: auto; max-width: min(560px, calc(100% - 180px)); margin: 0;
+    padding: clamp(22px, 2.2vw, 34px); background: var(--paper); color: var(--ink); border-radius: var(--r-card, 10px); }
+  body:not(.adlp) .hero.hero--slides h1 { color: var(--ink); font-size: clamp(2.25rem, 3.4vw, 3.5rem); margin-top: 0; text-shadow: none; }
+  body:not(.adlp) .hero.hero--slides .eyebrow { color: var(--accent-ink); }
+  body:not(.adlp) .hero.hero--slides .hero-sub, body:not(.adlp) .hero.hero--slides .hero-sub p, body:not(.adlp) .hero.hero--slides .rvh-top, body:not(.adlp) .hero.hero--slides .rvh-top a { color: var(--ink-2); text-shadow: none; }
+  body:not(.adlp) .hero.hero--slides .hero-meta { margin-top: 20px; }
+  body:not(.adlp) .hero.hero--slides .hero-meta .btn, body:not(.adlp) .hero.hero--slides .rvh-main { --btn: var(--btn-solid); --btn-fg: #fff; background: var(--btn-solid); border-color: var(--btn-solid); color: #fff; }
+  body:not(.adlp) .hero.hero--slides .hero-meta .hero-photos, body:not(.adlp) .hero.hero--slides .rvh-photos { background: none; border-color: transparent; color: var(--ink); padding-inline: 0; }
+}
+
+/* long hero slideshows count "3 / 17" instead of dots (2026-12-24) */
+.hs-num { display: none; }
+.hs-on .hs-num { display: block; position: absolute; z-index: 3; right: 28px; bottom: 22px; padding: 7px 11px; border-radius: 999px; background: rgba(20,18,16,.62); color: #fff; font: 500 0.8125rem/1 var(--font-text); font-variant-numeric: tabular-nums; }
+@media (max-width: 759px) { .hs-on .hs-num { top: 14px; bottom: auto; left: 14px; right: auto; } }

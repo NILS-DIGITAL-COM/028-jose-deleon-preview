@@ -755,7 +755,7 @@
     d.scrollTop = 0;
     if (group) {
       // land on that section's group inside the gallery
-      var h = [].slice.call(d.querySelectorAll('.dlg-h')).filter(function (x) { return x.getAttribute('data-g') === group;   /* not the text: it is translated in Spanish */ })[0];
+      var h = [].slice.call(d.querySelectorAll('[data-g]')).filter(function (x) { return x.getAttribute('data-g') === group;   /* not the text: it is translated in Spanish */ })[0];
       var bar = d.querySelector('.dlg-bar');
       if (h) d.scrollTop = h.offsetTop - (bar ? bar.offsetHeight : 0) - 8;
     }
@@ -930,7 +930,16 @@
     var watch = document.querySelector('[data-sticky-watch]');
     if (!bar || !watch || !('IntersectionObserver' in window)) return;
     var gone = false, hiders = 0;
-    var show = function () { bar.classList.toggle('is-on', gone && hiders === 0); document.body.classList.toggle('sticky-on', bar.classList.contains('is-on')); };
+    var narrow = bar.classList.contains('sticky-mobile-only') ? window.matchMedia('(max-width: 759px)') : null;
+    var show = function () {
+      var on = (!narrow || narrow.matches) && gone && hiders === 0;
+      bar.classList.toggle('is-on', on);
+      document.body.classList.toggle('sticky-on', on);
+    };
+    if (narrow) {
+      if (narrow.addEventListener) narrow.addEventListener('change', show);
+      else if (narrow.addListener) narrow.addListener(show);
+    }
     document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input, select, textarea')) bar.classList.add('is-held'); });
     document.addEventListener('focusout', function () { setTimeout(function () {
       var a = document.activeElement; if (!(a && a.matches && a.matches('input, select, textarea'))) bar.classList.remove('is-held'); }, 50); });
@@ -1123,22 +1132,24 @@
       var first = bg.querySelector('img.hero-media:not(.hero-media--ns)');
       var rest = [].slice.call(bg.querySelectorAll('.hs-slide'));
       if (!first || !rest.length) return;
-      var slides = [first].concat(rest), dots = bg.querySelectorAll('.hs-dot'), cur = 0, timer = null, held = false;
+      var slides = [first].concat(rest), dots = bg.querySelectorAll('.hs-dot'), num = bg.querySelector('.hs-num'), loaded = false, cur = 0, timer = null, held = false;
       var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       bg.classList.add('hs-on');
       function load(im) { if (im.getAttribute('data-src')) { im.srcset = im.getAttribute('data-srcset'); im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } }
       function show(i) {
         i = (i + slides.length) % slides.length;
         load(slides[i]); load(slides[(i + 1) % slides.length]);
+        if (loaded) { load(slides[(i + 2) % slides.length]); load(slides[(i - 1 + slides.length) % slides.length]); }   // only the neighbours: sets run to 17 photos
         slides[cur].classList.remove('hs-cur'); slides[i].classList.add('hs-cur');
         if (cur === 0 && i !== 0) bg.classList.add('hs-moved');
         cur = i;
         each(dots, function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+        if (num) num.textContent = (i + 1) + ' / ' + slides.length;
       }
       function tick() { if (!held && !document.hidden) show(cur + 1); }
       function start() { if (!still) { clearInterval(timer); timer = setInterval(tick, 5000); } }
       slides[0].classList.add('hs-cur'); show(0);
-      var later = function () { rest.forEach(load); start(); };
+      var later = function () { loaded = true; show(cur); start(); };
       if (document.readyState === 'complete') setTimeout(later, 1500); else window.addEventListener('load', function () { setTimeout(later, 1500); });
       bg.querySelector('.hs-prev').addEventListener('click', function () { show(cur - 1); start(); });
       bg.querySelector('.hs-next').addEventListener('click', function () { show(cur + 1); start(); });
@@ -1155,6 +1166,19 @@
       bg.addEventListener('pointercancel', function () { x0 = null; });
       bg.addEventListener('dragstart', function (e) { e.preventDefault(); });
     });
+  }
+
+  /* A photo whose download drops is fetched again (after 1, 3 and 8 seconds); a browser never retries by itself and leaves
+     a broken picture (Emilio saw it on the Hall photo, 2026-12-23). The ?r= skips a bad cached copy. */
+  function wirePhotoRetry() {
+    function again(im) {
+      var u = im.currentSrc || im.src, n = +im.getAttribute('data-try') || 0;
+      if (n > 2 || u.indexOf('/028-jose-deleon-preview/assets/img/') < 0) return;
+      im.setAttribute('data-try', n + 1);
+      setTimeout(function () { im.loading = 'eager'; im.removeAttribute('srcset'); im.src = u.split('?')[0] + '?r=' + Date.now(); }, [1000, 3000, 8000][n]);
+    }
+    document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') again(e.target); }, true);
+    each(document.images, function (im) { if (im.complete && im.currentSrc && !im.naturalWidth) again(im); });   // failed before this ran
   }
 
   /* Photo sliders (2026-12-23): the track scrolls by itself on touch; the arrows move one photo and wrap around. Only the
@@ -1180,7 +1204,7 @@
 
   function init() {
     try { fillHidden(attribution()); } catch (e) { /* never block the page */ }
-    [wireSmooth, wireDialogMotion, wireFolds, wirePackagePick, wireTopics, wireFormCenter, wireSteps, wireForms, wireRowImages, wireDates, wireViews, wireAmenities, wireSheets, wireMore, wirePhotos, wireRails, wireCardPhotos, wireHeroSlides, wireMenu, wireSticky, wireDialogLock, wireFocusClear, wireLeadEvent, wireAds].forEach(function (fn) {
+    [wirePhotoRetry, wireSmooth, wireDialogMotion, wireFolds, wirePackagePick, wireTopics, wireFormCenter, wireSteps, wireForms, wireRowImages, wireDates, wireViews, wireAmenities, wireSheets, wireMore, wirePhotos, wireRails, wireCardPhotos, wireHeroSlides, wireMenu, wireSticky, wireDialogLock, wireFocusClear, wireLeadEvent, wireAds].forEach(function (fn) {
       try { fn(); } catch (e) { if (window.console) console.warn(e); }
     });
   }
@@ -1202,7 +1226,7 @@
   }
   function doText(n) {
     var raw = n.nodeValue, k = norm(raw);
-    if (!k || !dict[k] || off(n.parentNode)) return;
+    if (!k || !dict[k] || dict[k] === k || off(n.parentNode)) return;   // same in both languages: rewriting it would wake the observer forever
     var m = raw.match(/^\s*/)[0], e = raw.match(/\s*$/)[0];
     n.nodeValue = m + dict[k] + e;
   }
@@ -1266,14 +1290,34 @@
   function glow(card) {
     card.classList.remove('is-glow'); void card.offsetWidth; card.classList.add('is-glow');
     setTimeout(function () { card.classList.remove('is-glow'); }, 2600);
+    tap(card);
+  }
+  /* With the glow, a hand points up at the First name box, bobs three times and goes (Emilio, 2026-12-23; the same one as on
+     our other sites). Only an empty box that is on screen. It never focuses the box: that would open the phone keyboard. */
+  function tap(card) {
+    var old = card.querySelector('.form-tap'); if (old) old.remove();
+    var f = card.querySelector('input[name="first_name"]');
+    if (!f || !f.offsetParent || f.value) return;
+    var a = f.getBoundingClientRect(), c = card.getBoundingClientRect(), h = document.createElement('span');
+    if (a.top < 0 || a.bottom > window.innerHeight) return;
+    h.className = 'form-tap'; h.setAttribute('aria-hidden', 'true'); h.textContent = '\uD83D\uDC46';
+    h.style.left = Math.round(a.right - c.left - card.clientLeft - 52) + 'px';
+    h.style.top = Math.round(a.top - c.top - card.clientTop + a.height * 0.35) + 'px';
+    card.appendChild(h);
+    f.addEventListener('focus', function () { h.remove(); }, { once: true });
+    setTimeout(function () { h.remove(); }, 2700);
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a) return;
     var card = cardFor(a.getAttribute('href'));
     if (!card) return;
-    var done = false, go = function () { if (!done) { done = true; glow(card); } };
-    if ('onscrollend' in window) window.addEventListener('scrollend', go, { once: true });
-    setTimeout(go, 900);   // no scroll needed, or no scrollend support
+    // wait until the form stops moving (a long page scrolls for over a second), 4 seconds at most
+    var last = null, same = 0, n = 0;
+    (function wait() {
+      var y = Math.round(card.getBoundingClientRect().top);
+      same = y === last ? same + 1 : 0; last = y;
+      if (same > 1 || ++n > 40) glow(card); else setTimeout(wait, 100);
+    })();
   });
 })();

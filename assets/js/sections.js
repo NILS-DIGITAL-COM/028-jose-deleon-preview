@@ -244,9 +244,10 @@
       if (p && im.getAttribute('data-k') !== it.k) {
         im.classList.add('is-loading');
         im.setAttribute('data-k', it.k);
-        im.srcset = p.ss; im.src = p.m; im.alt = p.a;
+        im.srcset = p.ss; im.src = p.m;
         if (im.decode) im.decode().then(label, label); else im.onload = im.onerror = label;
       } else label();
+      if (p) im.alt = it.a === null ? p.a : it.a;
     }
     // Any .pv-open button inside a photo view (.pv) or a photo set on the page ([data-lb-set]) opens the viewer on
     // its photo; the viewer steps through the photos of that set that are showing (a filtered gallery skips the rest).
@@ -256,7 +257,12 @@
       if (!view) return;
       if (window.GHFresh && window.GHFresh(b.closest('dialog'))) return;   // the second tap of the tap that opened its window
       var btns = $$('.pv-open', view).filter(function (x) { return !x.closest('[hidden], .is-off'); });
-      list = btns.map(function (x) { var f = x.closest('figure').querySelector('figcaption[data-k]'); return { k: f.getAttribute('data-k'), c: f.textContent }; });
+      list = btns.map(function (x) {
+        var f = x.closest('figure').querySelector('figcaption[data-k]');
+        // Gallery thumbnails already have localized alt text; the static photo data is in English.
+        var thumb = x.closest('#photos-grand-hacienda') && x.querySelector('img[alt]');
+        return { k: f.getAttribute('data-k'), c: f.textContent, a: thumb ? thumb.alt : null };
+      });
       show(Math.max(0, btns.indexOf(b)));
       if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
       $('.lb-x', lb).focus({ preventScroll: true });
