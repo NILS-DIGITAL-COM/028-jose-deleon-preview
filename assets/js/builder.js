@@ -65,8 +65,9 @@
       o.push(['house', 'House and pool for the day', 'No Hall access.', price('odd-house')]);
       if (!s.over) o.push(['night', 'House, pool and overnight', 'No Hall access.', price('odd-night')]);   // with a stay, lodging is priced by its dates instead
     }
-    if (r.furniture) o.push(['furniture', 'Tables and chairs', s.guests > 75 ? 'More than 75 guests: we price it in your quote.' : s.guests > 50 ? 'Up to 75 guests.' : 'Up to 50 guests.',
+    if (r.furniture && r.furniture !== 'sets') o.push(['furniture', 'Tables and chairs', s.guests > 75 ? 'More than 75 guests: we price it in your quote.' : s.guests > 50 ? 'Up to 75 guests.' : 'Up to 50 guests.',
       s.guests > 75 ? null : price(s.guests > 50 ? 'furn-75' : 'furn-50')]);
+    if (r.furniture) o.push(['furn-full', 'Full furniture set', null, price('furn-full')], ['furn-half', 'Half furniture set', null, price('furn-half')]);
     return o;
   }
   function estimate(s) {
@@ -138,18 +139,26 @@
       var i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!adds[o[0]];
       i.addEventListener('change', function () {
         adds[o[0]] = i.checked;
-        if (i.checked && o[0] === 'house') adds.night = false;   // the overnight one already includes the house and pool
-        if (i.checked && o[0] === 'night') adds.house = false;
+        // one of each group: the overnight one already includes the house and pool, and one furniture choice per event
+        if (i.checked) [['house', 'night'], ['furniture', 'furn-full', 'furn-half']].forEach(function (g) { if (g.indexOf(o[0]) > -1) g.forEach(function (x) { if (x !== o[0]) adds[x] = false; }); });
         var k = o[0]; draw(); var n = box.querySelector('[data-k="' + k + '"]'); if (n) n.focus();
       });
       i.setAttribute('data-k', o[0]);
       box.appendChild(el('label', 'eb-add', [i, el('span', 'eb-pk-t', [el('b', '', o[1]), o[2]]), el('strong', '', o[3] == null ? 'In your quote' : '+' + usd(o[3]))]));
     });
   }
+  /* While step one is being changed no price stays on the page, not even hidden: the old one was for the old answers (José, 2026-12-27). */
+  function wipe() {
+    [].forEach.call(form.querySelectorAll('.eb-pk strong'), function (x) { x.textContent = ''; });
+    sum.textContent = ''; box.textContent = ''; $('estimate').value = '';
+  }
+  function keyOf(s) { return s.from + s.to + s.over; }
   function draw() {
     var s = state();
-    if (at === 1 || !s.date) return;
+    if (at === 1 || !s.date) return wipe();
+    if (lodge && lodgeKey !== keyOf(s)) lodge = null;   // never a lodging price from other dates
     drawPackages(s); s = state();
+    if (at > 2 && !s.pk) return go(2);   // the chosen package no longer fits these answers
     options(s).length || (adds = {});
     if (at === 3) drawAdds(s);
     var none = !form.querySelector('.eb-pk input:not(:disabled)');
@@ -182,7 +191,7 @@
     return !bad;
   }
   function lookup(s, done) {
-    var key = s.from + s.to + s.over;
+    var key = keyOf(s);
     if (!s.over) { lodge = null; lodgeKey = ''; return done(); }
     if (key === lodgeKey && lodge) return done();
     lodge = null; lodgeKey = key;
@@ -197,6 +206,8 @@
       busy = true; var lab = btn.querySelector('span'), was = 'Choose a package'; if (s.over) lab.textContent = 'Checking your dates…';
       return lookup(s, function () {
         busy = false; lab.textContent = was;
+        var now = state(); if (keyOf(now) !== keyOf(s)) return next(btn);   // changed while we were checking: check the new dates
+        if (!checkOne()) return;
         // told once per set of dates; tapping again goes on without a lodging price
         if (lodge && !lodge.ok && seen !== lodgeKey && (lodge.reason === 'taken' || lodge.reason === 'min-nights')) {
           seen = lodgeKey;
@@ -227,7 +238,12 @@
     if (at === 1) { note(1); if (e.target.getAttribute('aria-invalid') === 'true') checkQuiet(e.target); } else draw();
   });
   function checkQuiet(f) { if (f.value) err(f, ''); }
-  $('overnight_guests').addEventListener('input', function () { sync('overnight_guests'); });
+  form.addEventListener('input', function (e) {
+    if (e.target.name === 'overnight_guests') sync('overnight_guests');
+    if (/^(event_date|guests|overnight_guests|check_in|check_out)$/.test(e.target.name)) draw();
+  });
+  // the portal's prices can land after the first drawing: draw again with them
+  if (window.MutationObserver) [].forEach.call(document.querySelectorAll('[data-price]'), function (p) { new MutationObserver(function () { draw(); }).observe(p, { childList: true, characterData: true, subtree: true }); });
   function sync(n) {
     var s = state(); stay.disabled = !s.over; stay.classList.toggle('is-on', !!s.over);
     if (n === 'event_date') $('check_in').setAttribute('data-near', s.date || '');   // the check-in calendar opens on the event's month
