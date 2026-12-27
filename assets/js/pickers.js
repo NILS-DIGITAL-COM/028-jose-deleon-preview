@@ -12,12 +12,19 @@
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   var DAYS_L = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // in Spanish the calendar speaks Spanish too (these are never whole phrases in es.json)
+  function lang() {
+    if (document.documentElement.lang !== 'es' || MONTHS[0] !== 'January') return;
+    MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    DAYS = ['do', 'lu', 'ma', 'mi', 'ju', 'vi', 'sá'];
+    DAYS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  }
   var phone = window.matchMedia ? window.matchMedia('(max-width: 759px)') : { matches: false };
   var open = null;   // { pop, btn, close }
 
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function parse(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
-  function nice(d) { return DAYS_L[d.getDay()].slice(0, 3) + ', ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function nice(d) { lang(); return DAYS_L[d.getDay()].slice(0, 3) + ', ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear(); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function fire(f) {
     ['input', 'change'].forEach(function (t) { var ev; try { ev = new Event(t, { bubbles: true }); } catch (e) { ev = document.createEvent('Event'); ev.initEvent(t, true, true); } f.dispatchEvent(ev); });
@@ -99,6 +106,7 @@
     function minDate() { return parse(f.min) || parse(ymd(new Date())); }
     function openCal() {
       if (open && open.btn === b) { closeOpen(true); return; }
+      lang();
       var min = minDate(), sel = parse(f.value), focus = sel && sel >= min ? sel : min;
       var view = new Date(focus.getFullYear(), focus.getMonth(), 1);
       var pop = el('div', 'pk-pop pk-cal');
