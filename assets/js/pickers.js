@@ -107,7 +107,7 @@
     function openCal() {
       if (open && open.btn === b) { closeOpen(true); return; }
       lang();
-      var min = minDate(), sel = parse(f.value), focus = sel && sel >= min ? sel : min;
+      var min = minDate(), sel = parse(f.value), near = parse(f.getAttribute('data-near') || ''), focus = sel && sel >= min ? sel : near && near >= min ? near : min;
       var view = new Date(focus.getFullYear(), focus.getMonth(), 1);
       var pop = el('div', 'pk-pop pk-cal');
       var head = el('div', 'pk-head'), prev = el('button', 'pk-nav pk-prev'), next = el('button', 'pk-nav pk-next'), mon = el('p', 'pk-mon');

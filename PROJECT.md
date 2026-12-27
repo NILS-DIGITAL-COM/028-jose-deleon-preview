@@ -10,4 +10,4 @@ Private static review site for Grand Hacienda Palm Beach. GitHub Pages serves ma
 Updated the six Events packages and comparison in English and Spanish. Both Signature packages allow breakdown until midnight before overtime begins. Preserved the two separate galleries and slideshow order.
 
 ## Open threads
-Keep production unchanged pending review. The source repo now builds this preview, the six packages and the event builder included.
+Keep production unchanged pending review. The source that builds this preview is on Emilio's PC and NOT on GitHub yet (pushing it would publish the live site). Do not rebuild this preview from the source repo on GitHub: it is older. If a page here is edited directly, note it in this file so it can be copied into the source.

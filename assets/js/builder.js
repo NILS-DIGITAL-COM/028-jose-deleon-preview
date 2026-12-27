@@ -230,6 +230,7 @@
   $('overnight_guests').addEventListener('input', function () { sync('overnight_guests'); });
   function sync(n) {
     var s = state(); stay.disabled = !s.over; stay.classList.toggle('is-on', !!s.over);
+    if (n === 'event_date') $('check_in').setAttribute('data-near', s.date || '');   // the check-in calendar opens on the event's month
     if (n === 'check_in' && $('check_in').value) { var d = day($('check_in').value); d.setDate(d.getDate() + 1); $('check_out').min = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   }
   /* The estimate travels with the enquiry, as the guest saw it. Runs before site.js reads the form. */
