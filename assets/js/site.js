@@ -263,7 +263,7 @@
   function off(f) { return f.disabled || (f.matches && f.matches(':disabled')); }   // inside a closed topic group
   function message(f) {
     if (off(f)) return '';
-    var v = f.validity, lab = labelOf(f).toLowerCase();
+    var v = f.validity, lab = labelOf(f).toLowerCase(), es = document.documentElement.lang === 'es';
     var fm = f.form;
     if (f.name === 'event_date' && fm && !f.value) {
       var fx = fm.querySelector('input[name="date_flexible"]');
@@ -273,17 +273,17 @@
       var ci = fm.querySelector('input[name="check_in"]');
       if (ci && ci.value && f.value <= ci.value) return 'Please pick a check-out after check-in.';
     }
-    if (v.badInput || v.stepMismatch) return f.type === 'number' ? 'Please enter a whole number.' : 'Please check ' + lab + '.';
-    if (v.rangeOverflow) return f.name === 'overnight_guests' ? 'Grand Hacienda sleeps up to ' + f.max + '.' : f.name === 'guests' ? 'Please enter up to ' + f.max + ' guests.' : 'Please check ' + lab + '.';
+    if (v.badInput || v.stepMismatch) return f.type === 'number' ? 'Please enter a whole number.' : (es ? 'Revisa este campo: ' : 'Please check ') + lab + '.';
+    if (v.rangeOverflow) return f.name === 'overnight_guests' ? 'Grand Hacienda sleeps up to ' + f.max + '.' : f.name === 'guests' ? 'Please enter up to ' + f.max + ' guests.' : (es ? 'Revisa este campo: ' : 'Please check ') + lab + '.';
     if (f.type === 'tel' && f.value && f.value.replace(/\D/g, '').length < 10) return 'Please enter a phone number with the area code.';
-    if (f.required && (f.type === 'text' || f.tagName === 'TEXTAREA') && !f.value.trim()) return 'Please fill in ' + lab + '.';
+    if (f.required && (f.type === 'text' || f.tagName === 'TEXTAREA') && !f.value.trim()) return (es ? 'Completa este campo: ' : 'Please fill in ') + lab + '.';
     if (f.type === 'email' && f.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.value.trim())) return 'Please enter a valid email, like name@example.com.';
     // WebKit does not enforce min on date fields: check it here
     if (f.type === 'date' && f.value && f.min && f.value < f.min) return f.name === 'check_out' ? 'Please pick a check-out after check-in.' : 'Please pick a date from today on.';
     if (v.valueMissing) {
       if (f.tagName === 'SELECT') return 'Please choose one.';
       if (f.type === 'date') return 'Please pick a date.';
-      return 'Please fill in ' + lab + '.';
+      return (es ? 'Completa este campo: ' : 'Please fill in ') + lab + '.';
     }
     if (v.typeMismatch && f.type === 'email') return 'Please enter a valid email, like name@example.com.';
     if (v.rangeUnderflow) {
@@ -291,7 +291,7 @@
       if (f.type === 'date') return 'Please pick a date from today on.';
       return 'Please enter at least ' + f.min + '.';
     }
-    return v.valid ? '' : 'Please check ' + lab + '.';
+    return v.valid ? '' : (es ? 'Revisa este campo: ' : 'Please check ') + lab + '.';
   }
   function showErr(f, msg) {
     var id = (f.id || f.name) + '-err', p = document.getElementById(id);
@@ -348,8 +348,8 @@
   }
   function optionText(f) { var o = f.options[f.selectedIndex]; return o && o.value ? o.textContent.replace(/\s*\(.*\)\s*$/, '').trim() : ''; }
   // The lead, in the order the client's alert lists it: who, then what they asked about, then attribution.
-  var ORDER = ['first_name', 'last_name', 'email', 'phone', 'future_dates', 'estate', 'check_in', 'check_out', 'event_date', 'date_flexible',
-               'guests', 'overnight_guests', 'event_type', 'package_interest', 'tour_preference', 'tour_date', 'tour_time',
+  var ORDER = ['first_name', 'last_name', 'email', 'phone', 'future_dates', 'estate', 'check_in', 'check_out', 'event_date', 'event_end_date', 'dates_to_check', 'date_flexible',
+               'guests', 'overnight_guests', 'event_type', 'package_interest', 'add_ons', 'estimate', 'tour_preference', 'tour_date', 'tour_time',
                'occasion', 'stay_overnight', 'message', 'sms_consent'];
   function leadOf(form) {
     var lead = {}, extra = {};
