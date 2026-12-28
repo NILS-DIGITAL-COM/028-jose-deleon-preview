@@ -31,7 +31,7 @@
     'No, just the event': 'No, solo el evento', 'Yes, some will stay': 'Sí, algunos se quedan', 'Guests staying, up to 32': 'Cuántos se quedan, hasta 32',
     'Now pick the check-out day': 'Ahora elige el día de salida', 'Pick the check-in day': 'Elige el día de llegada',
     'Up to {0} guests': 'Hasta {0} invitados', 'Needs an overnight stay. You said no one is staying.': 'Requiere hospedaje. Dijiste que nadie se queda.', 'For events with no overnight stay. You said some will stay.': 'Para eventos sin hospedaje. Dijiste que algunos se quedan.', 'Change my answer': 'Cambiar mi respuesta', 'Fridays and Saturdays open 30 days before. You can still ask.': 'Viernes y sábados se abren 30 días antes. Aun así puedes pedirlo.',
-    '{0} for one day': '{0} por un día', '{0} event fee': '{0} por el evento', '+ lodging priced separately by dates': '+ hospedaje, con precio aparte según las fechas', '+ {0} lodging for your dates': '+ {0} de hospedaje para tus fechas',
+    '{0} for one day': '{0} por un día', '{0} event fee': '{0} por el evento', '{0} event fee for one day': '{0} por un día de evento', 'One event day, before lodging': 'Un día de evento, sin hospedaje', '+ lodging priced separately by dates': '+ hospedaje, con precio aparte según las fechas', '+ {0} lodging for your dates': '+ {0} de hospedaje para tus fechas',
     'Sunday to Thursday. Friday to Saturday is {0}.': 'De domingo a jueves. Viernes y sábado cuesta {0}.', 'Friday to Saturday. Sunday to Thursday is {0}.': 'Viernes y sábado. De domingo a jueves cuesta {0}.',
     'You can combine tables and chairs with one furniture set, full or half.': 'Puedes combinar mesas y sillas con un set de mobiliario, completo o medio.', 'Choose one set, full or half.': 'Elige un set, completo o medio.', 'In your quote': 'En tu cotización',
     'Your estimate': 'Tu estimado', '1 guest': '1 persona', '{0} guests': '{0} personas', 'Event': 'Evento', '1 more day': '1 día más', '{0} more days': '{0} días más',
@@ -237,7 +237,7 @@
       base(k, s).forEach(function (x) { p += x[2]; });
       var why = no ? T(S.stay ? 'For events with no overnight stay. You said some will stay.' : 'Needs an overnight stay. You said no one is staying.') : off ? T('Up to {0} guests', r.max) : early(k, s) ? T('Fridays and Saturdays open 30 days before. You can still ask.') : '';
       var cost = many ? T('{0} for one day', usd(p)) : usd(p); var sub = '', l = s.over && lodge && lodge.ok;
-      if (r.lodging === 'required') { cost = T('{0} event fee', cost); sub = l ? T('+ {0} lodging for your dates', usd(lodge.stay + lodge.cleaning)) : T('+ lodging priced separately by dates'); }
+      if (r.lodging === 'required') { cost = T(many ? '{0} event fee for one day' : '{0} event fee', usd(p)); sub = l ? T('+ {0} lodging for your dates', usd(lodge.stay + lodge.cleaning)) : T('+ lodging priced separately by dates'); }
       if (k === 'signature-venue') sub = s.weekend ? T('Friday to Saturday. Sunday to Thursday is {0}.', usd(price('sigv-sun-thu'))) : T('Sunday to Thursday. Friday to Saturday is {0}.', usd(price('sigv-fri-sat')));
       var strong = H('strong', {}, [cost, sub ? H('small', {}, sub) : null]);
       if (no) return H('div', { class: 'eq-pk is-no', 'data-no': k }, [img, H('span', { class: 'eq-pk-t' }, [H('b', {}, title), H('span', {}, r.line), H('em', {}, why), H('button', { type: 'button', class: 'eq-chip', 'data-f': 'stayagain', on: function () { to(STEPS.indexOf('stay')); } }, T('Change my answer'))]), strong]);
@@ -272,7 +272,7 @@
       else b.push(H('p', { class: 'eb-why' }, T(!S.from || !S.to ? 'Pick your stay dates to see the price.' : lodge ? 'We’ll price your stay in your quote.' : 'Checking the price…')));
       o.push(H('div', { class: 'eb-b' }, b));
     }
-    o.push(line(T(more > 0 ? 'Total with one event day' : unpriced(s) ? 'Total before lodging' : 'Estimated total'), '', e.grand, 'eb-g'));
+    o.push(line(T(more > 0 ? (unpriced(s) ? 'One event day, before lodging' : 'Total with one event day') : unpriced(s) ? 'Total before lodging' : 'Estimated total'), '', e.grand, 'eb-g'));
     if (f.length) o.push(H('div', { class: 'eb-ap' }, [H('b', {}, T('We’ll confirm')), H('ul', {}, f.map(function (x) { return H('li', {}, x); }))]));
     o.push(H('p', { class: 'eb-foot' }, T('This is an estimate. We confirm availability and your final quote. Not included: the refundable security deposit of {0}.', usd(price('deposit')))));
     return o;
@@ -302,7 +302,7 @@
     q('.eq-prog').setAttribute('aria-valuenow', step + 1);
     q('.eb-back').style.visibility = step ? '' : 'hidden';
     var e = S.pk && step > 3 ? estimate(s) : null, nb = q('.eq-go');
-    q('.eq-tot small').textContent = e ? T(S.end ? 'One event day' : unpriced(s) ? 'Before lodging' : 'Estimated total') : ''; q('.eq-tot b').textContent = e ? usd(e.grand) : '';
+    q('.eq-tot small').textContent = e ? T(S.end && !unpriced(s) ? 'One event day' : unpriced(s) ? 'Before lodging' : 'Estimated total') : ''; q('.eq-tot b').textContent = e ? usd(e.grand) : '';
     nb.hidden = n === 'contact'; nb.textContent = T(n === 'extras' && !Object.keys(adds).some(function (k) { return adds[k]; }) ? 'No extras' : 'Continue');
     q('.form-submit').hidden = n !== 'contact';
     if (moved) { if (shown > -1) { window.scrollTo(0, 0); q('.eq-sec.is-on .eq-h').focus({ preventScroll: true }); } shown = step; return; }
@@ -327,7 +327,7 @@
     if (more > 0) t.push(more + (more === 1 ? ' more day' : ' more days') + ': to quote');
     t.push('Event tax: ' + usd(e.tax), (more > 0 ? 'Event total, one day: ' : 'Event total: ') + usd(e.total));
     if (s.over) t.push(e.lodging ? 'Lodging: ' + usd(e.lodging.sub) + ' + tax ' + usd(e.lodging.tax) + ' = ' + usd(e.lodging.total) : 'Lodging: to quote');
-    t.push((more > 0 ? 'Total with one event day: ' : 'Estimated total: ') + usd(e.grand));
+    t.push((more > 0 ? (unpriced(s) ? 'One event day, before lodging: ' : 'Total with one event day: ') : unpriced(s) ? 'Total before lodging: ' : 'Estimated total: ') + usd(e.grand));
     set('event_date', S.date); set('event_end_date', S.end); set('guests', S.guests); set('overnight_guests', s.over); set('check_in', s.from); set('check_out', s.to);
     form.querySelector('.eq-crm-date').value = S.date + (S.end ? ' to ' + S.end : '');
     set('package_interest', D.names[S.pk]); set('dates_to_check', flags().join(' ')); set('estimate', t.join('; '));
