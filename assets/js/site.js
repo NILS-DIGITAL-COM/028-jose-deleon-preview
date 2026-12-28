@@ -1334,6 +1334,12 @@
     if (!a) return;
     var card = cardFor(a.getAttribute('href'));
     if (!card) return;
+    // Count real jumps to the event enquiry form under the shared landing privacy checks.
+    if (e.isTrusted && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey &&
+        window.__landingSignals === true && /^\/(?:events|lp\/[a-z-]+)\/$/.test(location.pathname) &&
+        a.getAttribute('href') === '#pricing' && card.querySelector('form[data-steps][data-thanks]')) {
+      try { if (window.umami) window.umami.track('cta_click'); } catch (_) {}
+    }
     // wait until the form stops moving (a long page scrolls for over a second), 4 seconds at most
     var last = null, same = 0, n = 0;
     (function wait() {

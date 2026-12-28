@@ -49,10 +49,14 @@
 .eq-pks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .eq-pk { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; padding: 0 0 18px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: 400 1rem/1.4 var(--font-text); text-align: left; cursor: pointer; }
 .eq-pk img { width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
-.eq-pk-t { display: grid; align-content: start; gap: 3px; padding: 0 18px; color: var(--ink-2); font-size: .9375rem; } .eq-pk-t b { font: 300 1.3125rem/1.2 var(--font-display); color: var(--ink); } .eq-pk-t em { font-style: normal; font-weight: 500; color: var(--accent-ink); }
+.eq-pk-t { display: grid; align-content: start; gap: 3px; padding: 0 18px; color: var(--ink-2); font-size: .9375rem; } .eq-pk-t b { text-wrap: balance; font: 300 1.3125rem/1.2 var(--font-display); color: var(--ink); } .eq-pk-t em { font-style: normal; font-weight: 500; color: var(--accent-ink); }
 .eq-pk strong { padding: 0 18px; font-weight: 500; font-size: 1.0625rem; }
 .eq-pk[aria-pressed=true], .eq-add[aria-checked=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--sand); }
 .eq-pk:disabled { cursor: default; border-color: var(--line); background: none; } .eq-pk:disabled img { opacity: .45; } .eq-pk:disabled b, .eq-pk:disabled .eq-pk-t { color: var(--muted); }
+.eq-pk strong small { display: block; margin-top: 2px; font-weight: 400; font-size: .9375rem; line-height: 1.35; color: var(--ink-2); }
+/* a package that doesn't match the stay answer: readable, not selectable, with the way back */
+.eq-pk.is-no { cursor: default; border-color: var(--line); background: none; } .eq-pk.is-no img { opacity: .45; } .eq-pk.is-no .eq-chip { justify-self: start; margin-top: 8px; }
+.eq-ev { margin: 18px 0 0; text-align: center; color: var(--ink-2); } .eq-adds .eq-ev { margin: 0 0 8px; } .eq-ev + .eq-say { margin-top: 4px; }
 .eq-adds { max-width: 620px; margin: 0 auto; }
 .eq :is(.eq-day, .eq-chip, .eq-pick, .eq-pk, .eq-add, .eq-nav, .eq-step button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* the bar: Back, the total, the next step */
