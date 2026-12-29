@@ -1,4 +1,7 @@
 # Grand Hacienda preview
+## 2026-12-29 (Events tax FAQ, preview only)
+The FAQ now specifies 12.5% added to the event price in English and Spanish. No change to calculations. Weekend estimate display still awaits a separate decision.
+
 ## 2026-12-29 (Events vendor options, preview only)
 Added service coordination and vendor choice after the package comparison and in the FAQ, including Spanish and FAQ schema. The preview comes from site-v2/_build/events.py and assets/i18n/es.json. Keep this change when regenerating. The source is in a local commit based on a8105af (local 72f98ca). Public release awaits approval.
 
