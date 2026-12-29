@@ -6,7 +6,7 @@ Private static review site for Grand Hacienda Palm Beach. GitHub Pages serves ma
 - Event builder asks Wedding or Other event before lodging and caps overnight guests at 25 or 32 respectively, within the total. The standard minimum is two nights. Only a longer minimum returned for the selected stay prompts a change.
 - Removed 14 old roof views from preview rotation and galleries, retaining the source files. The estate photo controls hide the review panel for five seconds after each manual advance.
 - Source edits are local to the isolated 12-29 source checkout based on e813e6a. Carry those edits forward before rebuilding. No production deployment.
-- Pending Emilio's decision on Private Dinner and Signature furniture prices, then Jose's review before any launch.
+- Signature now offers optional full ($300) and half ($175) furniture sets on both paths per the Dec 29 message. Tables and 100 chairs remain included. Private Dinner already costs $800. Await Jose’s review before launch.
 
 ## 2026-12-27
 - Rebuilt from the source repo, which now holds every edit made here on 12-27. Change the source, not these pages.
