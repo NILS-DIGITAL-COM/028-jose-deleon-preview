@@ -1151,9 +1151,23 @@
       slides[0].classList.add('hs-cur'); show(0);
       var later = function () { loaded = true; show(cur); start(); };
       if (document.readyState === 'complete') setTimeout(later, 1500); else window.addEventListener('load', function () { setTimeout(later, 1500); });
-      bg.querySelector('.hs-prev').addEventListener('click', function () { show(cur - 1); start(); });
-      bg.querySelector('.hs-next').addEventListener('click', function () { show(cur + 1); start(); });
-      each(dots, function (d, k) { d.addEventListener('click', function () { show(k); start(); }); });
+      var panel = bg.parentElement.querySelector('.hero-in'), restoreHeading, heading;
+      function restore() {
+        if (heading) { heading.inert = false; heading.style.opacity = ''; heading.style.visibility = ''; }
+      }
+      function browse(i) {
+        show(i); start();
+        if (!panel || !bg.parentElement.querySelector('[href="#photos-grand-hacienda"]')) return;
+        restore();
+        heading = getComputedStyle(panel).display === 'contents' ? panel.querySelector('.rvh-head') : panel;
+        if (!heading) return;
+        heading.inert = true; heading.style.opacity = '0'; heading.style.visibility = 'hidden';
+        clearTimeout(restoreHeading);
+        restoreHeading = setTimeout(restore, 5000);
+      }
+      bg.querySelector('.hs-prev').addEventListener('click', function () { browse(cur - 1); });
+      bg.querySelector('.hs-next').addEventListener('click', function () { browse(cur + 1); });
+      each(dots, function (d, k) { d.addEventListener('click', function () { browse(k); }); });
       bg.addEventListener('mouseenter', function () { held = true; });
       bg.addEventListener('mouseleave', function () { held = false; });
       var x0 = null, y0 = 0;
@@ -1161,7 +1175,7 @@
       bg.addEventListener('pointerup', function (e) {
         if (x0 === null) return;
         var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { show(cur + (dx < 0 ? 1 : -1)); start(); }
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { browse(cur + (dx < 0 ? 1 : -1)); }
       });
       bg.addEventListener('pointercancel', function () { x0 = null; });
       bg.addEventListener('dragstart', function (e) { e.preventDefault(); });

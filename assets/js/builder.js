@@ -7,7 +7,7 @@
   var form = document.getElementById('builder'); if (!form) return;
   var D = JSON.parse(document.getElementById('eb-data').textContent), PHOTOS = document.getElementById('eb-photos').content;
   var ES = false; try { ES = localStorage.getItem('gh-lang') === 'es'; } catch (e) { /* no storage: English */ }
-  var S = { date: '', end: '', guests: 50, stay: null, over: 10, from: '', to: '', pk: '' };
+  var S = { date: '', end: '', guests: 50, kind: '', stay: null, over: 10, from: '', to: '', pk: '' };
   var adds = {}, lodge = null, lodgeKey = '', booked = {}, view = {}, step = 0, shown = -1, tried = false, seeNote = false;
   var STEPS = ['date', 'guests', 'stay', 'packs', 'extras', 'contact'];
   var TX = {
@@ -21,14 +21,15 @@
     '{0} are already booked. Keep going and we’ll find you the closest dates, or pick {1} days that are open:': '{0}: ya están reservados. Continúa y te buscamos las fechas más cercanas, o elige {1} días libres:',
     '{0} is already booked. Keep going and we’ll suggest the closest open nights.': 'La noche del {0} ya está reservada. Continúa y te sugerimos las noches libres más cercanas.',
     '{0} are already booked. Keep going and we’ll suggest the closest open nights.': 'Las noches del {0} ya están reservadas. Continúa y te sugerimos las noches libres más cercanas.',
-    '{0} is {1} nights. Check-in that day needs at least {2}.': '{0} son {1} noches. La llegada ese día requiere al menos {2}.', 'Change check-out to {0}': 'Cambiar la salida al {0}',
+    '{0} is {1} nights. The lodging calendar requires {2} nights for this check-in.': '{0} son {1} noches. El calendario de hospedaje requiere {2} noches para esa llegada.', 'Change check-out to {0}': 'Cambiar la salida al {0}',
     'Stays are at least two nights.': 'El hospedaje es de al menos dos noches.', 'Your event: {0}': 'Tu evento: {0}',
     'These stay dates need at least {0} nights.': 'Esas fechas de hospedaje requieren al menos {0} noches.',
     'Your stay, {0}, doesn’t cover your event, {1}.': 'Tu hospedaje, {0}, no cubre tu evento, {1}.',
     'Up to 25 guests can stay overnight for a wedding. You asked for {0}.': 'Hasta 25 invitados pueden quedarse a dormir en una boda. Pediste {0}.',
     'This stay doesn’t cover your event, {0}.': 'Este hospedaje no cubre tu evento, {0}.',
     'Total guests': 'Total de invitados', 'Guests staying': 'Huéspedes', 'Fewer': 'Menos', 'More': 'Más', 'Staying the night': 'Hospedaje',
-    'No, just the event': 'No, solo el evento', 'Yes, some will stay': 'Sí, algunos se quedan', 'Guests staying, up to 32': 'Cuántos se quedan, hasta 32',
+    'No, just the event': 'No, solo el evento', 'Yes, some will stay': 'Sí, algunos se quedan', 'Guests staying, up to {0}': 'Cuántos se quedan, hasta {0}',
+    'Event type': 'Tipo de evento', 'Wedding': 'Boda', 'Other event': 'Otro evento', 'Please choose the event type.': 'Elige el tipo de evento.',
     'Now pick the check-out day': 'Ahora elige el día de salida', 'Pick the check-in day': 'Elige el día de llegada',
     'Up to {0} guests': 'Hasta {0} invitados', 'Needs an overnight stay. You said no one is staying.': 'Requiere hospedaje. Dijiste que nadie se queda.', 'For events with no overnight stay. You said some will stay.': 'Para eventos sin hospedaje. Dijiste que algunos se quedan.', 'Change my answer': 'Cambiar mi respuesta', 'Fridays and Saturdays open 30 days before. You can still ask.': 'Viernes y sábados se abren 30 días antes. Aun así puedes pedirlo.',
     '{0} for one day': '{0} por un día', '{0} event fee': '{0} por el evento', '{0} event fee for one day': '{0} por un día de evento', 'One event day, before lodging': 'Un día de evento, sin hospedaje', '+ lodging priced separately by dates': '+ hospedaje, con precio aparte según las fechas', '+ {0} lodging for your dates': '+ {0} de hospedaje para tus fechas',
@@ -138,7 +139,8 @@
   function clash(pk) { var l = D.rules[pk].lodging; return l === 'required' ? !S.stay : l === 'none' && !!S.stay; }
   /* a later tap is the last day; more than two weeks later is a change of mind, so it starts again */
   function tapDate(k) { if (S.date && !S.end && k > S.date && k <= plus(S.date, 13)) setDate(S.date, k); else setDate(k); }
-  function setStay(v) { S.stay = v; if (v) S.over = Math.min(S.over, S.guests, 32); if (S.pk && clash(S.pk)) { S.pk = ''; adds = {}; } }
+  function cap() { return S.kind === 'Wedding' ? 25 : 32; }
+  function setStay(v) { S.stay = v; if (v) S.over = Math.min(S.over, S.guests, cap()); if (S.pk && clash(S.pk)) { S.pk = ''; adds = {}; } }
   function setPk(k) { if (S.pk !== k) adds = {}; S.pk = k; }
   function setGuests(n) { S.guests = n; S.over = Math.min(S.over, n); if (S.pk && tooMany(S.pk)) { S.pk = ''; adds = {}; } }
   /* what has to be confirmed: the guest reads it, and it goes with the request */
@@ -149,7 +151,7 @@
     if (t.length) o.push(T(t.length === 1 ? 'This night is already booked: {0}.' : 'These nights are already booked: {0}.', list(t)));
     if (s.over && nights() && !covers()) o.push(T('Your stay, {0}, doesn’t cover your event, {1}.', T('{0} to {1}', show(S.from), show(S.to)), when()));
     if (s.over && lodge && lodge.reason === 'min-nights') o.push(T('These stay dates need at least {0} nights.', lodge.min_nights));
-    if (S.pk === 'signature' && s.over > 25) o.push(T('Up to 25 guests can stay overnight for a wedding. You asked for {0}.', s.over));
+
     if (S.pk && early(S.pk, s)) o.push(T(D.rules[S.pk].weekend === 'no-lodging' ? 'Fridays and Saturdays without a stay open 30 days before the date.' : 'Fridays and Saturdays open 30 days before the date.'));
     return o.concat(approvals(s));
   }
@@ -162,7 +164,8 @@
     if (takenNights().length) { lodge = { ok: false, reason: 'taken' }; return; }
     var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 12000);
     fetch(D.lodging + '?from=' + s.from + '&to=' + s.to + '&guests=' + s.over, c ? { signal: c.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (j) { clearTimeout(t); if (lodgeKey !== k) return; lodge = j && (j.ok ? j.stay > 0 && j.cleaning >= 0 : j.reason) ? j : { ok: false, reason: 'later' }; draw(); });
+      .then(function (j) { clearTimeout(t); if (lodgeKey !== k) return; if (j && j.reason === 'min-nights' && (j.ok || !Number.isSafeInteger(+j.min_nights) || +j.min_nights <= nights())) j = null;
+        lodge = j && (j.ok ? j.stay > 0 && j.cleaning >= 0 : j.reason) ? j : { ok: false, reason: 'later' }; draw(); });
   }
 
   /* ---- pieces ---- */
@@ -214,7 +217,12 @@
     return H('div', { class: 'eq-step' }, [b(-1, '−', T('Fewer')), i, b(1, '+', T('More'))]);
   }
   function guests() {
-    return [stepper('guests', S.guests, 1, 300, setGuests, T('Total guests')), H('div', { class: 'eq-chips' }, [25, 50, 75, 100].map(function (n) { return chip('q' + n, String(n), S.guests === n, function () { setGuests(n); }); }))];
+    var types = H('div', { class: 'eq-two', role: 'group', 'aria-label': T('Event type') }, ['Wedding', 'Other event'].map(function (kind, i) {
+      return H('button', { type: 'button', class: 'eq-pick', 'data-f': 'kind' + i, 'aria-pressed': String(S.kind === kind), on: act(function () {
+        S.kind = kind; S.over = Math.min(S.over, cap());
+      }) }, T(kind));
+    }));
+    return [stepper('guests', S.guests, 1, 300, setGuests, T('Total guests')), H('div', { class: 'eq-chips' }, [25, 50, 75, 100].map(function (n) { return chip('q' + n, String(n), S.guests === n, function () { setGuests(n); }); })), H('p', { class: 'eq-ev' }, T('Event type')), types];
   }
   function stay() {
     var o = [H('div', { class: 'eq-two', role: 'group', 'aria-label': T('Staying the night') }, [['No, just the event', false], ['Yes, some will stay', true]].map(function (x) {
@@ -222,10 +230,10 @@
     }))];
     if (!S.stay) return o;
     var n = nights(), t = takenNights(), r = n ? T('{0} to {1}', show(S.from), show(S.to)) : '';
-    o.push(H('div', { class: 'eq-over' }, [H('span', {}, T('Guests staying, up to 32')), stepper('over', S.over, 1, Math.min(32, S.guests), function (x) { S.over = x; }, T('Guests staying'))]));
+    o.push(H('div', { class: 'eq-over' }, [H('span', {}, T('Guests staying, up to {0}', Math.min(cap(), S.guests))), stepper('over', S.over, 1, Math.min(cap(), S.guests), function (x) { S.over = x; }, T('Guests staying'))]));
     o.push(H('p', { class: 'eq-ev' }, T('Your event: {0}', when())), H('p', { class: 'eq-say', role: 'status' }, n ? n === 1 ? T('{0}, 1 night', r) : T('{0}, {1} nights', r, n) : T(S.from ? 'Now pick the check-out day' : 'Pick the check-in day')), calendar('stay'));
     if (t.length) o.push(note(T(t.length === 1 ? '{0} is already booked. Keep going and we’ll suggest the closest open nights.' : '{0} are already booked. Keep going and we’ll suggest the closest open nights.', list(t))));
-    else if (n > 1 && lodge && lodge.reason === 'min-nights') { var to = plus(S.from, lodge.min_nights); o.push(note(T('{0} is {1} nights. Check-in that day needs at least {2}.', r, n, lodge.min_nights), [chip('more', T('Change check-out to {0}', show(to)), null, function () { S.to = to; })])); }
+    else if (n > 1 && lodge && lodge.reason === 'min-nights') { var to = plus(S.from, +lodge.min_nights); o.push(note(T('{0} is {1} nights. The lodging calendar requires {2} nights for this check-in.', r, n, lodge.min_nights), [chip('more', T('Change check-out to {0}', show(to)), null, function () { S.to = to; })])); }
     else if (n && !covers()) o.push(note(T('This stay doesn’t cover your event, {0}.', when())));
     return o;
   }
@@ -283,6 +291,7 @@
   function put(n, kids) { var e = q('[data-s="' + n + '"]'); e.textContent = ''; [].concat(kids).forEach(function (k) { if (k) e.appendChild(k); }); }
   function missing(n) {
     if (n === 'date') return S.date ? '' : 'Please pick a date.';
+    if (n === 'guests' && !S.kind) return 'Please choose the event type.';
     if (n === 'stay') return S.stay === null ? 'Please pick one.' : !S.stay ? '' : !nights() ? 'Please pick your stay dates.' : nights() < 2 ? 'Stays are at least two nights.' : '';
     return n === 'packs' && !S.pk ? 'Please choose a package.' : '';
   }
@@ -328,7 +337,7 @@
     t.push('Event tax: ' + usd(e.tax), (more > 0 ? 'Event total, one day: ' : 'Event total: ') + usd(e.total));
     if (s.over) t.push(e.lodging ? 'Lodging: ' + usd(e.lodging.sub) + ' + tax ' + usd(e.lodging.tax) + ' = ' + usd(e.lodging.total) : 'Lodging: to quote');
     t.push((more > 0 ? (unpriced(s) ? 'One event day, before lodging: ' : 'Total with one event day: ') : unpriced(s) ? 'Total before lodging: ' : 'Estimated total: ') + usd(e.grand));
-    set('event_date', S.date); set('event_end_date', S.end); set('guests', S.guests); set('overnight_guests', s.over); set('check_in', s.from); set('check_out', s.to);
+    set('event_type', S.kind); set('event_date', S.date); set('event_end_date', S.end); set('guests', S.guests); set('overnight_guests', s.over); set('check_in', s.from); set('check_out', s.to);
     form.querySelector('.eq-crm-date').value = S.date + (S.end ? ' to ' + S.end : '');
     set('package_interest', D.names[S.pk]); set('dates_to_check', flags().join(' ')); set('estimate', t.join('; '));
     set('add_ons', options(s).filter(function (o) { return adds[o[0]]; }).map(function (o) { return o[1]; }).join(', '));
