@@ -986,6 +986,8 @@ h2 { font-size: clamp(1.875rem, 3.6vw, 3rem); line-height: 1.08; }
 @media (min-width: 760px) { .amt-dlg { border-radius: var(--r-card); } }
 .field input:not([type="checkbox"]), .field select, .field textarea { border-radius: var(--r-input); }
 .tour-stage, .occ-stage { border-radius: var(--r-img); }
+/* a hairline inside the tour photo, so a white roof at its edge (gh-151) does not melt into the page */
+.tour-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); pointer-events: none; }
 .menu-img { border-radius: 10px; }
 .seg, .am-jump, .est-sw { border-radius: var(--r-pill); }
 
@@ -1186,6 +1188,7 @@ figcaption { font: 400 0.9062rem/1.4 var(--font-text); color: var(--muted); }
 .lb-stage { display: block; }
 .lb-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; transition: opacity .25s ease; }
 .lb-img.is-loading { opacity: .35; }
+img.lb-img { object-position: 50% 50%; }   /* whatever crop a photo has elsewhere (gh-86): the tap that closes the viewer expects it centred */
 @media (max-height: 500px) and (min-width: 600px) {   /* phone landscape: buttons at the sides, slimmer bars */
   .lb-stage { inset: 56px 72px 64px; }
   .lb-cap { bottom: 30px; font-size: .9375rem; }
