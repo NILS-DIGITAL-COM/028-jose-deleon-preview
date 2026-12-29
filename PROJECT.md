@@ -1,4 +1,8 @@
 # Grand Hacienda preview
+
+## 2026-12-29 (Weekend Day Estate inquiries, preview only)
+For any selected Friday or Saturday beyond 30 calendar days, signature-venue accepts inquiries without an estimated total. The summary and form retain the availability note. Other packages and the inclusive 30-day boundary keep estimates. Source in site-v2/assets/js/builder.js on top of 4d04964. Keep these preview changes together pending public release approval.
+
 ## 2026-12-29 (Events tax FAQ, preview only)
 The FAQ now specifies 12.5% added to the event price in English and Spanish. No change to calculations. Weekend estimate display still awaits a separate decision.
 
