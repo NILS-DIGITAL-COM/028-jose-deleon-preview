@@ -1,4 +1,6 @@
 # Grand Hacienda preview
+## 2026-12-29 (Events vendor options, preview only)
+Added service coordination and vendor choice after the package comparison and in the FAQ, including Spanish and FAQ schema. The preview comes from site-v2/_build/events.py and assets/i18n/es.json. Keep this change when regenerating. The source is in a local commit based on a8105af (local 72f98ca). Public release awaits approval.
 
 Private static review site for Grand Hacienda Palm Beach. GitHub Pages serves main under /028-jose-deleon-preview/. Events uses events/index.html, shared assets/js/site.js and assets/i18n/es.json. Preserve the hostname protection and review-only settings when rebuilding.
 
